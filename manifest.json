@@ -1,7 +1,7 @@
 {
-  "name": "Asistencia FAUSTINO PRE",
-  "short_name": "Asistencia FP",
-  "description": "Control de asistencia con QR – FAUSTINO PRE",
+  "name": "App del Tutor – FAUSTINO PRE",
+  "short_name": "Tutor FP",
+  "description": "Asistencia con QR, faltas y herramientas de la tutora – FAUSTINO PRE",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
