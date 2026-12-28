@@ -1,6 +1,6 @@
 // Guarda la App del Tutor en el equipo para que abra rápido y funcione sin internet.
-// v6.2: el nombre de la caché cambió para que todos los equipos tomen la versión nueva.
-const CACHE = 'app-tutor-fp-v6.2';
+// v6.4: caché nueva (pestaña Virtual con solicitudes de YouTube y foto). Ya no hay virtual.html.
+const CACHE = 'app-tutor-fp-v6.4';
 const ARCHIVOS = ['./', 'index.html', 'jsQR.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS))); self.skipWaiting(); });
 self.addEventListener('activate', e => {

@@ -92,6 +92,32 @@
   .vacio { text-align: center; color: #777; padding: 28px 10px; font-size: 15px; }
   .proximamente { text-align: center; color: #555; padding: 40px 16px; }
   .proximamente b { display: block; font-size: 18px; margin-bottom: 6px; color: #1d1d1f; }
+  /* ---------- v6.3: foto y clase en vivo ---------- */
+  #resultado.conFoto { display: flex; align-items: center; gap: 12px; text-align: left; }
+  #resultado .foto { flex: none; width: 84px; height: 112px; border-radius: 10px; object-fit: cover; background: #ddd; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+  #resultado .txt { flex: 1; min-width: 0; }
+  .claveGrande { font-size: 64px; font-weight: bold; letter-spacing: 14px; text-align: center; color: #0b3d91; padding: 6px 0 0 14px; font-variant-numeric: tabular-nums; }
+  .cuenta { text-align: center; font-size: 15px; color: #555; margin-bottom: 8px; }
+  .cuenta.vencida { color: #c5221f; font-weight: bold; }
+  .filaV { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-top: 1px solid #eee; font-size: 14px; }
+  .filaV .n { flex: 1; min-width: 0; } .filaV .n small { display: block; color: #777; font-size: 11px; }
+  .filaV button { border: 1px solid #0b3d91; background: #fff; color: #0b3d91; border-radius: 10px; padding: 7px 10px; font-size: 13px; white-space: nowrap; }
+  .campo { width: 100%; font-size: 16px; padding: 11px; border: 2px solid #ccd; border-radius: 10px; margin-top: 8px; background: #fff; }
+  .badge { display: inline-block; min-width: 18px; padding: 1px 5px; border-radius: 10px; background: #c5221f; color: #fff; font-size: 11px; font-weight: bold; font-style: normal; margin-left: 2px; vertical-align: top; }
+  nav button { position: relative; }
+  nav button .badge { position: absolute; top: 3px; left: 54%; margin: 0; }
+  .solic { border-top: 1px solid #eee; padding: 10px 0; }
+  .solic .nom { font-weight: bold; font-size: 15px; } .solic .sub { font-size: 12px; color: #666; margin-top: 2px; }
+  .solic .acc { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .solic .acc > * { flex: 1; min-width: 90px; text-align: center; border-radius: 10px; padding: 9px 6px; font-size: 13px; font-weight: bold; text-decoration: none; border: 1px solid #ccd; background: #fff; color: #1d1d1f; }
+  .solic .aprobar { background: #137333; border-color: #137333; color: #fff; }
+  .solic .rechazar { color: #c5221f; border-color: #c5221f; }
+  .tabla { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .tabla th, .tabla td { border-top: 1px solid #eee; padding: 6px 3px; text-align: center; }
+  .tabla td:first-child, .tabla th:first-child { text-align: left; }
+  .modal { font-size: 11px; font-weight: bold; padding: 2px 6px; border-radius: 8px; background: #eee; color: #444; }
+  .modal.YOUTUBE { background: #fce8e6; color: #c5221f; } .modal.VIRTUAL { background: #e8f0fe; color: #1967d2; } .modal.PRESENCIAL { background: #e6f4ea; color: #137333; }
+  .avisoV { margin-top: 8px; font-size: 13px; color: #1967d2; background: #e8f0fe; border-radius: 8px; padding: 6px 8px; }
   #toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); background: #1d1d1f; color: #fff; padding: 10px 16px; border-radius: 20px; font-size: 14px; z-index: 30; max-width: 90%; text-align: center; }
 </style>
 </head>
@@ -152,6 +178,49 @@
       </div>
     </section>
 
+    <!-- Virtual (v6.3): clase en vivo del PRE FULL DAY VIRTUAL y permisos virtuales -->
+    <section class="pestana oculto" id="p-virtual">
+      <div id="vClase" class="oculto">
+        <div class="caja" style="padding-bottom:12px">
+          <h3>Clave de la clase en vivo <span id="vTurno" class="q"></span></h3>
+          <div class="claveGrande" id="vClave">––––</div>
+          <div class="cuenta" id="vCuenta">Toca “Mostrar clave”</div>
+          <div class="filaBotones">
+            <button class="btn chico" id="btnClave" onclick="pedirClave(false)">Mostrar clave</button>
+            <button class="btn sec chico" id="btnClaveNueva" onclick="pedirClave(true)">Clave nueva</button>
+          </div>
+          <p class="nota" style="margin:0">Muéstrala en el Zoom. Los alumnos la escriben en su <b>Aula Virtual</b> (pestaña E-AULA → Marcar asistencia). Vence a los <span id="vMin">15</span> minutos. Marcaron con esta clave: <b id="vMarcados">–</b></p>
+        </div>
+        <div class="caja" style="padding-bottom:12px">
+          <h3>Video de YouTube de esta clase <span id="vVidEstado" class="q"></span></h3>
+          <input id="vVideo" class="campo" inputmode="url" autocomplete="off" placeholder="Pega aquí el link de la transmisión en YouTube">
+          <button class="btn sec chico" style="margin-top:8px;width:100%" onclick="guardarVideo()">Guardar link del video</button>
+          <p class="nota" style="margin:8px 0 0">Solo lo ven, incrustado en su Aula Virtual, los alumnos VIRTUAL con solicitud aprobada. El link no se muestra.</p>
+        </div>
+        <div class="caja" id="cajaSolic"><h3>Solicitudes de YouTube (mala conexión) <span id="sPendTxt" class="q"></span></h3><div id="sLista"><div class="vacio">Cargando…</div></div></div>
+        <div class="stats">
+          <div class="stat"><b id="vCon">–</b>Conectados</div>
+          <div class="stat"><b id="vTot">–</b>En la lista</div>
+        </div>
+        <div class="caja"><h3>Lista de hoy (VIRTUAL y con permiso)</h3><div id="vLista"><div class="vacio">Toca Actualizar.</div></div></div>
+        <button class="btn sec" onclick="cargarVirtual()">Actualizar lista</button>
+        <p class="nota">Si alguien está en el Zoom pero no pudo marcar, toca “Marcar presente”.</p>
+        <div class="caja"><h3>Frecuencia de YouTube por alumno</h3><div id="fqLista"><div class="vacio"><button class="btn sec chico" onclick="cargarFrecuencia()">Ver frecuencia</button></div></div></div>
+      </div>
+      <div id="vPermiso" class="oculto">
+        <div class="caja" style="padding-bottom:12px">
+          <h3>Dar permiso para ver la clase en virtual</h3>
+          <input id="pCodigo" class="campo" inputmode="numeric" maxlength="8" placeholder="Código del alumno (8 dígitos)">
+          <input id="pMotivo" class="campo" maxlength="120" placeholder="Motivo (ej. enfermo, viaje, cita médica)">
+          <select id="pFecha" class="campo"></select>
+          <button class="btn" id="btnPermiso" onclick="darPermiso()">Dar permiso</button>
+          <p class="nota" style="margin:8px 0 0">Sin permiso no puede marcar en virtual y queda como falta. Si tiene permiso y no se conecta, también es falta.</p>
+        </div>
+        <div class="caja"><h3 id="pTitulo">Permisos dados</h3><div id="pLista"><div class="vacio">Cargando…</div></div></div>
+        <button class="btn sec" onclick="cargarPermisos()">Actualizar permisos</button>
+      </div>
+    </section>
+
     <!-- Revisión de exámenes (la construye Notas y portal por roles) -->
     <section class="pestana oculto" id="p-revision">
       <div class="proximamente"><b>Revisión de exámenes</b>Próximamente.</div>
@@ -170,6 +239,7 @@
   <nav>
     <button data-p="asistencia" class="activa" onclick="mostrar('asistencia')"><i>📷</i>Asistencia</button>
     <button data-p="faltas" onclick="mostrar('faltas')"><i>📞</i>Faltas</button>
+    <button data-p="virtual" onclick="mostrar('virtual')"><i>🎥</i>Virtual<span class="badge oculto" id="navBadge"></span></button>
     <button data-p="revision" onclick="mostrar('revision')"><i>📝</i>Exámenes</button>
     <button data-p="libros" onclick="mostrar('libros')"><i>📚</i>Libros</button>
     <button data-p="docente" onclick="mostrar('docente')"><i>👩‍🏫</i>Docente</button>
@@ -180,7 +250,13 @@
 <script src="jsQR.js"></script>
 <script>
   // ======================================================================
-  // APP DEL TUTOR v6.2 – FAUSTINO PRE (16-dic-2026)
+  // APP DEL TUTOR v6.4 – FAUSTINO PRE (28-dic-2026)
+  // v6.4: solicitudes de YouTube (aprobar / rechazar + WhatsApp al apoderado), link del video de la clase,
+  //       contador de marcados con la clave, lista del día con modalidad y frecuencia de YouTube.
+  //       El alumno marca desde su Aula Virtual (ya no hay virtual.html).
+  // v6.3: pestaña Virtual (clave de la clase en vivo para el tutor virtual y el Gerente; permisos
+  //       virtuales que da el tutor(a) presencial y audita el Gerente) · foto del alumno al lado
+  //       del nombre al leer el carnet (solo en pantalla: no se guarda en el equipo).
   // v6.2: lector de QR propio: BarcodeDetector nativo + jsQR de respaldo, video en alta resolución,
   //       enfoque continuo, aviso 'QR LEÍDO' al instante y diagnóstico de cámara bajo el video.
   // v6.1: apiNotas en la sesión · cierre de la TARDE del Programa CPU · pestaña Libros
@@ -216,6 +292,8 @@
   function leer(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function guardar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   var cola = leer('cola6', []);
+  var fotos = {}, fotoActual = '';   // fotos solo en memoria (se borran al salir)
+  var claveVence = 0, relojClave = 0, relojSolic = 0;
 
   function api(p) {
     if (S && !p.pin) p.pin = S.pin;
@@ -252,15 +330,20 @@
     if (hoyLocal.fecha !== S.fecha) hoyLocal = { fecha: S.fecha, tardes: 0, lista: [] };
     pintarLista(); pintarStats();
     prepararFaltas();
+    prepararVirtual();
     ultimoUso = Date.now();
-    mostrar('asistencia');
-    if (leer('camara', true)) encenderCamara(); else enfocarManual();
+    if (esTutorVirtual()) { mostrar('virtual'); }
+    else { mostrar('asistencia'); if (leer('camara', true) && !camaraOn) encenderCamara(); else enfocarManual(); }
     enviarCola();
   }
   function salir() {
     apagarCamara();
     Object.keys(PESTANAS).forEach(function (id) { try { if (PESTANAS[id].alSalir) PESTANAS[id].alSalir(); } catch (e) {} });
-    S = null; montadas = {};
+    S = null; montadas = {}; fotos = {}; fotoActual = ''; clearInterval(relojClave); clearInterval(relojSolic); claveVence = 0;
+    $('navBadge').classList.add('oculto'); $('sLista').innerHTML = ''; $('vVideo').value = ''; $('vMarcados').textContent = '–';
+    $('fqLista').innerHTML = '<div class="vacio"><button class="btn sec chico" onclick="cargarFrecuencia()">Ver frecuencia</button></div>';
+    $('vClave').textContent = '––––'; $('vLista').innerHTML = ''; $('pLista').innerHTML = '';
+    $('vCuenta').textContent = 'Toca “Mostrar clave”'; $('vCuenta').className = 'cuenta'; $('btnClave').textContent = 'Mostrar clave'; $('vTurno').textContent = '';
     $('listaFaltas').innerHTML = ''; $('selAula').innerHTML = ''; $('lista').innerHTML = '';
     $('app').classList.add('oculto'); $('login').classList.remove('oculto');
     setTimeout(function () { $('pin').focus(); }, 100);
@@ -276,6 +359,7 @@
     if (id === 'asistencia') { if (leer('camara', true) && !camaraOn) encenderCamara(); else enfocarManual(); }
     else apagarCamara();
     if (id === 'faltas') cargarFaltas();
+    if (id === 'virtual') alMostrarVirtual();
     if (PESTANAS[id]) montarPestana(id);
   }
   function montarPestana(id) {
@@ -290,7 +374,7 @@
   //   sesion = { nombre, rol ('TUTORA'|'GERENTE'), aula, sede, pin, fecha, turno, apiNotas } — el PIN se usa para llamar
   //   al motor propio del módulo; apiNotas = URL /exec del motor de NOTAS (la manda el motor de asistencia).
   window.AppTutor = {
-    version: 'v6.2',
+    version: 'v6.4',
     sesion: function () { return S ? { nombre: S.nombre, rol: S.rol, aula: S.aula, sede: S.sede, pin: S.pin, fecha: S.fecha, turno: S.turno, apiNotas: S.apiNotas || '' } : null; },
     registrarPestana: function (id, def) {
       if (['revision', 'libros', 'docente'].indexOf(id) < 0 || !def || typeof def.montar !== 'function') return false;
@@ -457,19 +541,40 @@
     $('sTotal').textContent = r.total;
     var det = [r.codigo, r.aula || (r.producto === 'PRE' ? '' : r.producto), 'Turno ' + r.turno].filter(String).join(' · ');
     if (S.aula && r.aula && r.aula.toUpperCase() !== String(S.aula).toUpperCase()) det += ' · (otra aula)';
-    if (r.repetido) { mostrarResultado('rep', 'YA MARCÓ (' + r.turno + ')', r.nombre, 'Registrado a las ' + String(r.hora).slice(0, 5) + ' · ' + det); agregarFila(r.nombre, 'Ya marcó', 'r'); return; }
+    if (r.repetido) { mostrarResultado('rep', 'YA MARCÓ (' + r.turno + ')', r.nombre, 'Registrado a las ' + String(r.hora).slice(0, 5) + ' · ' + det); agregarFila(r.nombre, 'Ya marcó', 'r'); ponerFoto(r); return; }
     var tarde = r.estado === 'TARDE';
     if (tarde) hoyLocal.tardes++;
     mostrarResultado(tarde ? 'tarde' : 'ok', tarde ? 'TARDE  +' + r.minTarde + ' min' : 'PUNTUAL', r.nombre, String(r.hora).slice(0, 5) + ' · ' + det);
+    ponerFoto(r);
     agregarFila(r.nombre, (tarde ? 'Tarde ' : 'Puntual ') + String(r.hora).slice(0, 5), tarde ? 't' : 'p');
     pintarStats();
   }
   function mostrarResultado(clase, estado, nombre, detalle) {
-    var r = $('resultado'); r.className = clase;
+    var r = $('resultado'); r.className = clase; fotoActual = '';
     r.innerHTML = '<div class="estado"></div><div class="nombre"></div><div class="detalle"></div>';
     r.children[0].textContent = estado; r.children[1].textContent = nombre; r.children[2].textContent = detalle;
     var color = { ok: '#34a853', tarde: '#fbbc04', error: '#ea4335', rep: '#4285f4' }[clase];
     $('zonaCamara').style.boxShadow = color ? '0 0 0 6px ' + color : 'none';
+  }
+  // Foto al lado del nombre (para comprobar que el carnet es del alumno). Se pide al motor solo con PIN.
+  function ponerFoto(r) {
+    var c = r.codigo; fotoActual = c;
+    if (!r.tieneFoto && fotos[c] === undefined) { pintarFoto(c, null); return; }
+    if (fotos[c] !== undefined) { pintarFoto(c, fotos[c]); return; }
+    pintarFoto(c, '');
+    api({ accion: 'foto', codigo: c }).then(function (x) { fotos[c] = x.ok ? x.img : null; pintarFoto(c, fotos[c]); })
+      .catch(function () { pintarFoto(c, null); });
+  }
+  function pintarFoto(c, img) {
+    if (fotoActual !== c) return;   // ya se leyó otro carnet
+    var r = $('resultado'), viejo = r.querySelector('.foto');
+    if (viejo) viejo.remove();
+    var txt = r.querySelector('.txt');
+    if (!txt) { txt = document.createElement('div'); txt.className = 'txt'; while (r.firstChild) txt.appendChild(r.firstChild); r.appendChild(txt); }
+    var el;
+    if (img) { el = document.createElement('img'); el.alt = 'Foto'; el.onerror = function () { fotos[c] = null; pintarFoto(c, null); }; el.src = img; }
+    else { el = document.createElement('div'); el.style.cssText = 'display:flex;align-items:center;justify-content:center;font-size:11px;color:#666;text-align:center'; el.textContent = img === '' ? 'Cargando foto…' : 'Sin foto'; }
+    el.className = 'foto'; r.insertBefore(el, txt); r.classList.add('conFoto');
   }
   function agregarFila(nombre, estado, clase) { hoyLocal.lista.unshift({ n: nombre, e: estado, k: clase }); hoyLocal.lista = hoyLocal.lista.slice(0, 30); pintarLista(); }
   function pintarLista() {
@@ -554,6 +659,7 @@
       if (!r.ok) { if (r.tipo === 'pin') return salir(); avisar(r.msg, 4000); return; }
       avisar(r.cerradoAhora ? r.cerradoAhora + ' falta(s) registradas' : 'Asistencia cerrada. Sin faltas nuevas');
       pintarFaltas(r);
+      if (r.enYoutube && r.enYoutube.length) { var n = document.createElement('div'); n.className = 'avisoV'; n.style.marginBottom = '10px'; n.textContent = 'Viendo por YouTube (su resultado se calcula al terminar la clase): ' + r.enYoutube.join(', '); $('listaFaltas').prepend(n); }
     }).catch(function () { b.disabled = false; textosCierre(); avisar('Sin internet. Intenta de nuevo.', 3500); });
   }
   function cargarFaltas() {
@@ -604,6 +710,7 @@
     var etq = llego ? '<span class="etq verde">Llegó después</span>' : just ? '<span class="etq azul">Justificada</span>' : '<span class="etq">Falta</span>';
     var alerta = x.alerta && !llego ? '<div style="margin:6px 0 2px"><span class="etq roja">' + esc(r.alertaFaltas) + ' FALTAS – avisar a Omar</span></div>' : '';
     var html = '<div class="cab"><div><div class="nom">' + esc(x.nombre) + '</div><div class="sub">' + esc(x.codigo) + ' · ' + esc(x.faltasCiclo) + ' falta(s) en el ciclo' + (x.contactado ? ' · Contacto: ' + esc(x.contactado) : '') + '</div></div>' + etq + '</div>' + alerta;
+    if (x.permisoVirtual && !llego) html += '<div class="avisoV">Tenía permiso para ver la clase en virtual (' + esc(x.permisoVirtual) + ') y no se conectó.</div>';
     if (!llego) {
       var tels = [];
       if (x.celApoderado) tels.push(['Apoderado', x.celApoderado]);
@@ -645,6 +752,169 @@
       if (cambios.estado) { x.estado = cambios.estado; avisar(cambios.estado === 'JUSTIFICADA' ? 'Falta justificada (no cuenta para la alerta)' : 'Vuelve a contar como falta'); }
       if (recargar || cambios.contactado === 'NO CONTESTA') cargarFaltas();
     }).catch(function () { avisar('Sin internet: no se guardó', 3500); });
+  }
+
+  // ---------------- Virtual (v6.3) ----------------
+  function esTutorVirtual() { return !!S && S.rol !== 'GERENTE' && String(S.aula || '').trim().toUpperCase() === 'VIRTUAL'; }
+  function puedeDarPermiso() { return !!S && (S.rol === 'GERENTE' || (!!S.aula && !esTutorVirtual())); }
+  function prepararVirtual() {
+    $('vClase').classList.toggle('oculto', !S.esVirtual);
+    $('vPermiso').classList.toggle('oculto', !puedeDarPermiso());
+    $('vMin').textContent = S.claveMinutos || 15;
+    clearInterval(relojSolic);
+    if (S.esVirtual) { cargarSolicitudes(); relojSolic = setInterval(function () { if (S && S.esVirtual) cargarSolicitudes(); }, 45000); }
+    $('pTitulo').textContent = S.rol === 'GERENTE' ? 'Auditoría de permisos (últimos 60 días)' : 'Permisos de tu aula (desde hoy)';
+    var f = $('pFecha'); f.innerHTML = '';
+    for (var i = 0; i < 8; i++) {
+      var d = new Date(S.fecha + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + i);
+      var iso = d.toISOString().slice(0, 10), dia = ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'][d.getUTCDay()];
+      var o = document.createElement('option'); o.value = iso; o.textContent = (i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : dia) + ' ' + fechaBonita(iso); f.appendChild(o);
+    }
+    var nav = document.querySelector('nav button[data-p="virtual"]');
+    nav.classList.toggle('oculto', !S.esVirtual && !puedeDarPermiso());
+  }
+  function alMostrarVirtual() {
+    if (S.esVirtual) { cargarVirtual(); cargarSolicitudes(); }
+    if (puedeDarPermiso()) cargarPermisos();
+  }
+  function pedirClave(nueva) {
+    var bn = $('btnClaveNueva');
+    if (nueva && !bn.dataset.ok) { bn.dataset.ok = '1'; bn.textContent = '¿Seguro? La anterior deja de servir'; setTimeout(function () { delete bn.dataset.ok; bn.textContent = 'Clave nueva'; }, 4000); return; }
+    if (nueva) { delete bn.dataset.ok; bn.textContent = 'Clave nueva'; }
+    $('btnClave').disabled = true;
+    api({ accion: 'mostrarClave', nueva: nueva ? 1 : 0 }).then(function (r) {
+      $('btnClave').disabled = false;
+      if (!r.ok) { if (r.tipo === 'pin') { salir(); return; } avisar(r.msg || 'No se pudo', 3500); return; }
+      $('vClave').textContent = r.clave; $('vTurno').textContent = '· ' + r.turno; $('vMarcados').textContent = r.marcados != null ? r.marcados : '–';
+      claveVence = Date.now() + r.restanteSeg * 1000;
+      clearInterval(relojClave); relojClave = setInterval(pintarCuenta, 1000); pintarCuenta();
+      $('btnClave').textContent = 'Actualizar clave';
+    }).catch(function () { $('btnClave').disabled = false; avisar('Sin internet. Intenta de nuevo.', 3500); });
+  }
+  function pintarCuenta() {
+    var s = Math.max(0, Math.round((claveVence - Date.now()) / 1000)), c = $('vCuenta');
+    if (!s) { c.textContent = 'Clave vencida: toca “Mostrar clave” para una nueva'; c.className = 'cuenta vencida'; $('vClave').textContent = '––––'; clearInterval(relojClave); return; }
+    c.className = 'cuenta'; c.textContent = 'Vence en ' + Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+  }
+  function cargarVirtual() {
+    api({ accion: 'virtualHoy' }).then(function (r) {
+      if (!r.ok) { $('vLista').innerHTML = '<div class="vacio">' + esc(r.msg) + '</div>'; return; }
+      $('vCon').textContent = r.conectados; $('vTot').textContent = r.items.length;
+      var l = $('vLista'); l.innerHTML = '';
+      if (!r.items.length) { l.innerHTML = '<div class="vacio">Hoy no hay alumnos VIRTUAL ni permisos.</div>'; return; }
+      r.items.forEach(function (x) {
+        var d = document.createElement('div'); d.className = 'filaV';
+        var mod = x.modalidad ? '<span class="modal ' + esc(x.modalidad.split(' ')[0]) + '">' + esc(x.modalidad) + '</span> ' : '';
+        var yt = x.youtube && !x.hora ? (x.youtube.estado === 'APROBADA' ? '<span class="modal YOUTUBE">YouTube ' + esc(x.youtube.minutos) + ' min</span>' : '<span class="q">YouTube: ' + esc(x.youtube.estado.toLowerCase()) + '</span>') : '';
+        d.innerHTML = '<div class="n"></div>' + (x.hora ? '<span style="text-align:right">' + mod + '<span class="p" style="font-weight:bold">✓ ' + esc(String(x.hora).slice(0, 5)) + '</span></span>' : yt && x.youtube.estado === 'APROBADA' ? yt : yt + '<button>Marcar presente</button>');
+        d.firstChild.innerHTML = esc(x.nombre) + '<small>' + esc([x.codigo, x.tipo === 'PERMISO' ? 'Con permiso: ' + x.motivo : 'VIRTUAL', x.estado].filter(String).join(' · ')) + '</small>';
+        var b = d.querySelector('button');
+        if (b) b.addEventListener('click', function () {
+          if (!b.dataset.ok) { b.dataset.ok = '1'; b.textContent = '¿Confirmar?'; setTimeout(function () { delete b.dataset.ok; b.textContent = 'Marcar presente'; }, 4000); return; }
+          b.disabled = true;
+          api({ accion: 'marcarManual', codigo: x.codigo }).then(function (m) {
+            if (!m.ok) { b.disabled = false; avisar(m.msg || 'No se pudo', 3500); return; }
+            avisar(x.nombre + ': ' + (m.repetido ? 'ya había marcado' : m.estado), 2500); cargarVirtual();
+          }).catch(function () { b.disabled = false; avisar('Sin internet', 3000); });
+        });
+        l.appendChild(d);
+      });
+    }).catch(function () { $('vLista').innerHTML = '<div class="vacio">Sin internet. Toca Actualizar.</div>'; });
+  }
+  // ---- YouTube (v6.4) ----
+  function guardarVideo() {
+    var l = $('vVideo').value.trim();
+    if (!l) { avisar('Pega el link de YouTube', 3000); return; }
+    api({ accion: 'videoHoy', link: l }).then(function (r) {
+      if (!r.ok) { avisar(r.msg || 'No se pudo', 3500); return; }
+      $('vVideo').value = ''; $('vVidEstado').textContent = '· guardado ✓ (' + r.turno + ')'; avisar('Video guardado para la clase de la ' + r.turno.toLowerCase(), 3000);
+    }).catch(function () { avisar('Sin internet', 3000); });
+  }
+  function msgYoutube(x) {
+    return 'Buenos días, le saluda ' + S.nombre + ', tutor virtual de Faustino Pre. ' + x.nombre + ' pidió ver hoy la clase en vivo por YouTube porque tiene mala conexión a internet. ¿Nos lo confirma, por favor? Gracias.';
+  }
+  function cargarSolicitudes() {
+    api({ accion: 'solicitudesYoutube' }).then(function (r) {
+      if (!r.ok) { if (r.tipo === 'pin') return; $('sLista').innerHTML = '<div class="vacio">' + esc(r.msg) + '</div>'; return; }
+      var b = $('navBadge'); b.textContent = r.pendientes; b.classList.toggle('oculto', !r.pendientes);
+      $('sPendTxt').textContent = r.pendientes ? '· ' + r.pendientes + ' por revisar' : '';
+      $('vVidEstado').textContent = r.video ? '· guardado ✓ (' + r.turno + ')' : '· falta el link (' + r.turno + ')';
+      var l = $('sLista'); l.innerHTML = '';
+      if (!r.items.length) { l.innerHTML = '<div class="vacio">Hoy no hay solicitudes.</div>'; return; }
+      r.items.forEach(function (x) {
+        var d = document.createElement('div'); d.className = 'solic';
+        var est = x.estado === 'PENDIENTE' ? '<span class="etq roja">Por revisar</span>'
+          : x.estado === 'APROBADA' ? '<span class="etq verde">Aprobada</span>' : '<span class="etq">' + esc(x.estado.toLowerCase()) + '</span>';
+        var det = [x.codigo, x.turno, 'pidió ' + x.pedido, '"' + x.motivo + '"', x.veces > 1 ? 'Ha pedido ' + x.veces + ' veces' : 'Primera vez'];
+        if (x.estado !== 'PENDIENTE') det.push(x.resuelto);
+        if (x.estado === 'APROBADA') det.push(x.minutos + ' min vistos');
+        if (x.resultado) det.push('Resultado: ' + x.resultado);
+        var html = '<div class="cab" style="display:flex;justify-content:space-between;gap:8px"><div><div class="nom">' + esc(x.nombre) + '</div><div class="sub">' + esc(det.filter(String).join(' · ')) + '</div></div>' + est + '</div>';
+        var tel = x.celApoderado || x.celAvisos || x.celAlumno;
+        if (x.estado === 'PENDIENTE') {
+          html += '<div class="acc">' + (tel ? '<a class="aWsp" target="_blank" rel="noopener" href="' + esc('https://wa.me/51' + tel + '?text=' + encodeURIComponent(msgYoutube(x))) + '">WhatsApp ' + (x.celApoderado ? 'apoderado' : 'alumno') + '</a>' : '<span class="q" style="border:0">Sin celular</span>') +
+            '<button class="aprobar" data-d="aprobar">Aprobar</button><button class="rechazar" data-d="rechazar">Rechazar</button></div>';
+        }
+        d.innerHTML = html;
+        d.querySelectorAll('[data-d]').forEach(function (bt) {
+          bt.addEventListener('click', function () {
+            if (bt.dataset.d === 'rechazar' && !bt.dataset.ok) { bt.dataset.ok = '1'; bt.textContent = '¿Seguro?'; setTimeout(function () { delete bt.dataset.ok; bt.textContent = 'Rechazar'; }, 4000); return; }
+            d.querySelectorAll('[data-d]').forEach(function (z) { z.disabled = true; });
+            api({ accion: 'resolverYoutube', fecha: x.fecha, codigo: x.codigo, turno: x.turno, decision: bt.dataset.d }).then(function (a) {
+              if (!a.ok) avisar(a.msg || 'No se pudo', 4000); else avisar(x.nombre + ': ' + a.estado.toLowerCase(), 2500);
+              cargarSolicitudes(); cargarVirtual();
+            }).catch(function () { d.querySelectorAll('[data-d]').forEach(function (z) { z.disabled = false; }); avisar('Sin internet', 3000); });
+          });
+        });
+        l.appendChild(d);
+      });
+    }).catch(function () {});
+  }
+  function cargarFrecuencia() {
+    $('fqLista').innerHTML = '<div class="vacio">Cargando…</div>';
+    api({ accion: 'frecuenciaYoutube' }).then(function (r) {
+      if (!r.ok) { $('fqLista').innerHTML = '<div class="vacio">' + esc(r.msg) + '</div>'; return; }
+      if (!r.items.length) { $('fqLista').innerHTML = '<div class="vacio">Nadie ha pedido YouTube todavía.</div>'; return; }
+      $('fqLista').innerHTML = '<table class="tabla"><tr><th>Alumno</th><th>Pidió</th><th>Aprob.</th><th>Rech.</th><th>Asistió</th><th>Tarde</th><th>Falta</th></tr>' +
+        r.items.map(function (x) { return '<tr><td>' + esc(x.nombre) + '<br><small class="q">' + esc(x.codigo) + ' · última ' + esc(fechaBonita(x.ultima)) + '</small></td><td><b>' + x.pedidas + '</b></td><td>' + x.aprobadas + '</td><td>' + x.rechazadas + '</td><td>' + x.asistio + '</td><td>' + x.tardanza + '</td><td>' + x.falta + '</td></tr>'; }).join('') + '</table>';
+    }).catch(function () { $('fqLista').innerHTML = '<div class="vacio">Sin internet.</div>'; });
+  }
+  function darPermiso() {
+    var c = $('pCodigo').value.replace(/\D/g, ''), m = $('pMotivo').value.trim();
+    if (c.length !== 8) { avisar('Escribe el código de 8 dígitos', 3000); return; }
+    if (m.length < 3) { avisar('Escribe el motivo', 3000); return; }
+    $('btnPermiso').disabled = true;
+    api({ accion: 'darPermiso', codigo: c, motivo: m, fecha: $('pFecha').value }).then(function (r) {
+      $('btnPermiso').disabled = false;
+      if (!r.ok) { if (r.tipo === 'pin') { salir(); return; } avisar(r.msg || 'No se pudo', 4000); return; }
+      avisar((r.repetido ? 'Ya tenía permiso: ' : 'Permiso dado: ') + r.nombre + ' (' + fechaBonita(r.fecha) + ')', 3500);
+      $('pCodigo').value = ''; $('pMotivo').value = ''; cargarPermisos();
+    }).catch(function () { $('btnPermiso').disabled = false; avisar('Sin internet: no se guardó', 3500); });
+  }
+  function cargarPermisos() {
+    api({ accion: 'permisos' }).then(function (r) {
+      var l = $('pLista'); l.innerHTML = '';
+      if (!r.ok) { l.innerHTML = '<div class="vacio">' + esc(r.msg) + '</div>'; return; }
+      if (!r.items.length) { l.innerHTML = '<div class="vacio">No hay permisos.</div>'; return; }
+      r.items.forEach(function (x) {
+        var d = document.createElement('div'); d.className = 'filaV';
+        var est = x.estado === 'USADO' ? '<span class="p">Se conectó ' + esc(String(x.marco).slice(0, 5)) + '</span>'
+          : x.estado === 'ANULADO' ? '<span class="q">Anulado</span>'
+          : (x.fecha < r.fecha ? '<span class="t">No se conectó</span>' : '<button>Anular</button>');
+        d.innerHTML = '<div class="n"></div>' + est;
+        d.firstChild.innerHTML = esc(fechaBonita(x.fecha) + ' · ' + x.alumno) + '<small>' + esc([x.codigo, x.aula, x.motivo, 'Dio: ' + x.por].filter(String).join(' · ')) + '</small>';
+        var b = d.querySelector('button');
+        if (b) b.addEventListener('click', function () {
+          if (!b.dataset.ok) { b.dataset.ok = '1'; b.textContent = '¿Seguro?'; setTimeout(function () { delete b.dataset.ok; b.textContent = 'Anular'; }, 4000); return; }
+          b.disabled = true;
+          api({ accion: 'anularPermiso', fecha: x.fecha, codigo: x.codigo }).then(function (a) {
+            if (!a.ok) { b.disabled = false; avisar(a.msg || 'No se pudo', 3500); return; }
+            cargarPermisos();
+          }).catch(function () { b.disabled = false; avisar('Sin internet', 3000); });
+        });
+        l.appendChild(d);
+      });
+    }).catch(function () { $('pLista').innerHTML = '<div class="vacio">Sin internet. Toca Actualizar.</div>'; });
   }
 
   if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
