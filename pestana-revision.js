@@ -1,5 +1,6 @@
 /*
- * PESTAÑA "REVISIÓN DE EXÁMENES" – App del Tutor · pestana-revision.js v1.2 (23-dic-2026)
+ * PESTAÑA "REVISIÓN DE EXÁMENES" – App del Tutor · pestana-revision.js v1.3 (29-dic-2026)
+ * v1.3: si no se lee el círculo SEMANAL/SIMULACRO solo avisa (el tipo lo da el examen elegido; no pide otra foto)
  * v1.2: lectora v2 (avisa si la ficha no es la correcta / hoja sin cortar / impresa en oficio, foto girada, lápiz suave)
  *       y cámara propia en alta resolución (1920×1080, enfoque continuo), igual que el lector de QR de la App del Tutor v6.2.
  *       La cámara del sistema queda como respaldo.
@@ -431,7 +432,12 @@
       var av = [];
       if (r.aviso) av.push(esc(r.aviso));
       if (/\?/.test(r.codigo_marcado)) av.push('Hay dígitos del código que no se leyeron: escríbelos.');
-      if (x.tipo === 'SEMANAL' || x.tipo === 'SIMULACRO') { var t = r.tipo[0][0]; if (t && t !== '*' && t !== x.tipo) av.push('La ficha dice <b>' + esc(t) + '</b> y el examen es <b>' + esc(x.tipo) + '</b>. Se califica como ' + esc(x.tipo) + '.'); }
+      if (x.tipo === 'SEMANAL' || x.tipo === 'SIMULACRO') {
+        // v1.3: el tipo lo da el examen elegido; si el círculo SEMANAL/SIMULACRO no se lee, solo se avisa (nunca bloquea).
+        var t = r.tipo[0][0];
+        if (!t || t === '*') av.push('No se leyó el círculo del tipo de examen (' + (t === '*' ? 'tiene dos marcas' : 'en blanco o muy suave') + '). No hace falta otra foto: se califica como <b>' + esc(x.tipo) + '</b>, el examen elegido.');
+        else if (t !== x.tipo) av.push('La ficha dice <b>' + esc(t) + '</b> y el examen es <b>' + esc(x.tipo) + '</b>. Se califica como ' + esc(x.tipo) + '.');
+      }
       else { var a = r.area[0][0]; if (a && a !== '*' && a !== x.area) av.push('La ficha marca el área <b>' + esc(a) + '</b> y el diario es de <b>' + esc(x.area) + '</b>. Revisa que sea la ficha correcta.'); }
       $('rvTipoAviso').innerHTML = av.length ? '<div class="aviso" style="margin-top:10px">' + av.join('<br>') + '</div>' : '';
       pintarPreguntas(); pintarCanvas();
